@@ -1,0 +1,45 @@
+# ── Terraform state (never commit — contains secrets and resource IDs) ──────────
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Plan files (contain plaintext secrets resolved at plan time)
+tfplan
+*.tfplan
+
+# Terraform working directories (fetched on `terraform init`)
+.terraform/
+
+# NOTE: .terraform.lock.hcl is intentionally NOT ignored.
+# It pins provider versions for the whole team — commit it like package-lock.json.
+
+# Override files are local experiments; they silently win over main configs
+override.tf
+*_override.tf
+
+# Terraform crash logs
+crash.log
+crash.*.log
+
+# ── Variable files ──────────────────────────────────────────────────────────────
+# *.auto.tfvars are loaded automatically — easy to accidentally put real creds in
+*.auto.tfvars
+!*.auto.tfvars.example
+
+# ── Local tooling ───────────────────────────────────────────────────────────────
+# Claude Code project settings (personal machine config, not team config)
+.claude/
+
+# MiniStack local state (created by `make local-apply-dev`)
+.ministack/
+
+# ── IDEs and editors ────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ── OS ──────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

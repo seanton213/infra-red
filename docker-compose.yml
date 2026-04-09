@@ -1,0 +1,36 @@
+##
+## docker-compose.yml
+##
+## MiniStack for local Terraform development and integration testing.
+## Free, MIT-licensed, no account or auth token required.
+##
+## Covers all services in this stack: ECS, ALB, RDS, ElastiCache, SQS,
+## S3, DynamoDB, SSM, IAM, ACM — 34 services total on a single port.
+##
+## RDS and ElastiCache spin up real Postgres/Redis containers rather than
+## mocking responses, so local DB behaviour matches production closely.
+##
+## Usage:
+##   make local-up           # start MiniStack
+##   make local-plan-dev     # plan dev environment against MiniStack
+##   make local-apply-dev    # apply dev environment to MiniStack
+##   make local-down         # stop and clean up
+##
+
+services:
+  ministack:
+    image: nahuelnucera/ministack:latest
+    ports:
+      - "4566:4566"
+    environment:
+      # Optional: persist S3 state across container restarts.
+      - S3_PERSIST=${MINISTACK_S3_PERSIST:-0}
+    volumes:
+      # Required for ECS and RDS — MiniStack spawns real Docker containers.
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:4566/_ministack/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s

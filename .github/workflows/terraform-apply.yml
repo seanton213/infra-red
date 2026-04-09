@@ -1,0 +1,56 @@
+##
+## On merge to main, apply the changed environments in sequence.
+## dev always applies before prod (matrix ordering).
+##
+
+name: Terraform Apply
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "environments/**"
+      - "modules/**"
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  TF_VERSION: "1.9.0"
+  AWS_REGION: "us-east-1"
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    strategy:
+      # Apply environments one at a time — dev before prod.
+      max-parallel: 1
+      matrix:
+        environment: [dev, prod]
+
+    environment: ${{ matrix.environment }}   # uses GitHub environment protection rules
+
+    defaults:
+      run:
+        working-directory: environments/${{ matrix.environment }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: terraform init
+        run: terraform init -input=false
+
+      - name: terraform apply
+        run: terraform apply -input=false -auto-approve
